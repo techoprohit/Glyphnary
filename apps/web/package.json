@@ -1,0 +1,10 @@
+{
+	"name": "@glyphnary/web",
+	"private": true,
+	"type": "module",
+	"dependencies": {
+		"@glyphnary/core": "workspace:*",
+		"react": "19",
+		"react-dom": "19"
+	}
+}

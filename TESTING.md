@@ -1,0 +1,31 @@
+# Quality and verification
+
+Initial Vitest coverage includes transforms, camera and scene validation. The full matrix below is planned. Vitest for pure functions and state; Playwright for browser flows; GPU tests require actual hardware-capable browser or trusted software adapter with clear label. Headless fallback is not proof of GPU success.
+
+## Test map
+| Requirement | Minimum test |
+|---|---|
+| GE-01 | Matrices, clip six planes, shared edge coverage, degeneracy, perspective-correct normal interpolation |
+| GE-02 | All 6 shapes index range, finite normals, outward winding, expected bounds, representative parameters |
+| GE-03 | Orbit clamps, zoom bounds, camera reset/focus, aspect ratio, mouse/touch input |
+| GE-04 | Two overlapping triangles in reversed order; ambient-only, aligned/opposing light, nonuniform scale normal |
+| GE-05 | Resize buffers correctly; bounds protected; sphere stays visually round on changed grid/aspect |
+| GE-06 | Ramp ends, single glyph, leading space, inversion, invalid clusters & unsupported widths |
+| GE-07 | Golden fixture for solid, wire and point; edge/point clipping and occlusion across modes |
+| GE-08 | Decode PNG dimensions & pixel sample; TXT exact rows/columns, trailing spaces and Unicode |
+| GE-09 | Keyboard navigation, 360/768/1440 viewport, touch gestures, no horizontal overflow, focus dialog |
+| GE-10 | OBJ negative index/ngon, ASCII/binary STL, GLB and local glTF; corrupt/out-of-budget rejection |
+| GE-11 | Seed A twice identical buffers, seed B different, normals, worker cancel/latest job |
+| GE-12 | Decode GIF frame count, dimensions, timing and loop; cancellation and unchanged scene |
+| GE-13 | Backend capability probe, real draw, CPU/GPU frame comparison, capture and forced device loss |
+| GE-14 | Drop and settle, terrain contact, pause/reset, collision settings, fixed update under varied RAF |
+| GE-15 | CRUD, stable selection, transform/reparent cycle, undo/redo, scene+asset round trip and quota failure |
+
+## Fixtures
+Use original procedural objects and minimal authored OBJ/STL/glTF assets; malformed fixtures generated in tests; no external copyrighted assets. Store scene fixtures with version, seed, camera and exact ramp. CPU frame snapshots compare glyph indices, not browser font anti-aliasing; browser image tests compare appropriate tolerances with fixed viewport, loading fonts before render. GPU parity tests use interior cells with known quantization margin, allow 1-cell silhouettes and float boundary differences; compare occlusion and projection quantitatively. Record test seeds. No updating golden snapshots to conceal regressions.
+
+## Benchmark protocol
+Record OS, browser version, CPU/GPU, power mode, renderer mode, DPR, logical grid, triangle count, number of visible objects and commit SHA. Reference scene: default torus (32×16), sphere (32×16), cube, plane (approx 2,000 triangles; record actual mesh counts), fixed orbit at 120×80 CPU and 240×160 GPU. Warm up 5s, sample 20s, repeat 3 times. Collect frame time p50/p95/p99, FPS median, dropped frames, JS heap when available, estimated resource bytes; distinguish CPU submission from GPU completion. Targets 30 FPS CPU and 60 FPS GPU, ordinary editor command response <100ms (excluding async); not guaranteed. Include stress cases terrain N=128, 25 objects, imported 100k triangles. Low FPS is not failure if clearly warned and default baseline meets gate. Benchmark user's RTX 2050 laptop if available; don't pretend measured remotely. Test continuous render then static idle (RAF can remain scheduled, render count should stop).
+
+## CI and manual
+For each PR: install frozen lockfile, format/lint, typecheck, unit, browser build, Chromium CPU smoke, relevant integration. Normalize screenshots. GPU tests tagged and reported skipped when unavailable. Release verify Windows Chromium/Edge, Firefox CPU fallback, Safari where accessible, Android/iOS touch if available. Record exact untested environments and limitations. Test export failure/cancel, malformed files, context lost, quota failure, resize and background-resume. Report actual command exit codes; never count skipped tests as passes.

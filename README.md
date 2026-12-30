@@ -2,10 +2,10 @@
 
 A browser-based, reusable 3D graphics engine and scene editor that renders 3D geometry as typographic glyphs. The engine is original: a software rasterizer is the reference implementation, and WebGPU is a later accelerated backend. React is the editor shell, not the engine.
 
-**Planning baseline:** 0.1.0-plan · 2026-12-30  
+**Planning baseline:** 0.1.0-plan · 2026-12-30
 **Repository:** https://github.com/techoprohit/Glyphnary
 
-**Status:** documentation only; no implementation, benchmarks or release claims.
+**Status:** v0.1 foundation in progress. Run with Node 24 and pnpm 11.25.0 using `pnpm install --frozen-lockfile` then `pnpm dev`. The camera lab projects sample points. Depth-tested triangle rendering follows in P2.
 
 ## Product goals
 - Create and inspect six procedural shapes, imported 3D assets and generated terrain in a single 3D scene.
@@ -33,10 +33,10 @@ A browser-based, reusable 3D graphics engine and scene editor that renders 3D ge
 TypeScript, pnpm workspaces, Vite, React, Zustand, Tailwind CSS, Canvas 2D, WebGPU/WGSL, Rapier WASM, worker-based GIF encoder, IndexedDB, Vitest and Playwright. Select compatible pinned versions during bootstrap; do not claim dependency setup before installation. CPU is mandatory; WebGPU is optional at runtime. WebGL2 is deferred unless explicitly approved.
 
 ## First runnable milestone
-Implement v0.1 bootstrap/math/scene contracts, then v0.2 rotating cube with clipping, visibility, depth, lighting and glyph output. Do not start terrain, physics or GPU before their prerequisites pass. See [ROADMAP.md](ROADMAP.md).
+After foundation checks, implement v0.2 rotating cube with clipping, visibility, depth, lighting and glyph output. Do not start terrain, physics or GPU before their prerequisites pass. See [ROADMAP.md](ROADMAP.md).
 
 ## Working with this repository
-These files belong at the repository root. When implementation begins, consult AGENTS.md, select the next unchecked roadmap task, implement and test a vertical slice, then update the actual changelog. No project source or package manifests have been created yet.
+These files belong at the repository root. When implementation begins, consult AGENTS.md, select the next unchecked roadmap task, implement and test a vertical slice, then update the actual changelog.
 
 ## Licensing
 Choose a project license before public release. Review dependencies, fonts and sample assets for redistribution rights; do not assume imported user assets can be redistributed.
