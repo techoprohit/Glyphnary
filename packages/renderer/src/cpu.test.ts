@@ -75,3 +75,26 @@ test("two triangles cover square without seams", () => {
 	);
 	expect(cpu.ids.filter(Boolean)).toHaveLength(1600);
 });
+import { segment } from "./index";
+test("clip segment and reject outside", () => {
+	expect(segment([-2, 0, 0.5, 1], [2, 0, 0.5, 1])).toEqual([
+		[-1, 0, 0.5, 1],
+		[1, 0, 0.5, 1],
+	]);
+	expect(segment([0, 0, -1, 1], [0, 0, -2, 1])).toBeNull();
+});
+for (const mode of ["point", "wireframe", "solid"] as const)
+	test(`${mode} coverage and inversion`, () => {
+		const cpu = new CPU(),
+			scene = [{ id: "cube", mesh: geometry("Cube"), world: trs(identity()) }];
+		cpu.render(scene, camera, { ...settings, mode, ambient: 1 });
+		const count = cpu.ids.filter(Boolean).length;
+		if (mode === "point") expect(count).toBe(8);
+		else if (mode === "wireframe") {
+			expect(count).toBeGreaterThan(8);
+			expect(count).toBeLessThan(1000);
+		} else expect(count).toBeGreaterThan(1000);
+		expect(Math.max(...cpu.glyphs)).toBe(9);
+		cpu.render(scene, camera, { ...settings, mode, ambient: 1, invert: true });
+		expect(Math.max(...cpu.glyphs)).toBe(0);
+	});

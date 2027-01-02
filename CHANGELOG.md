@@ -11,3 +11,6 @@
 
 ## CPU studio · 2027-01-02
 - Added six procedural meshes, clipped CPU depth rendering, lighting, camera controls and nine tests. Performance baseline pending.
+
+## Glyph Studio · 2027-01-02
+- Added clipped wire and vertex rendering, variable grid, glyph presets and custom ramps, palette and tone controls, keyboard navigation, pinch and pan. Added six tests.

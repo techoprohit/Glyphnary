@@ -5,7 +5,7 @@ A browser-based, reusable 3D graphics engine and scene editor that renders 3D ge
 **Planning baseline:** 0.1.0-plan · 2026-12-30
 **Repository:** https://github.com/techoprohit/Glyphnary
 
-**Status:** v0.2 CPU studio. Run with Node 24 and pnpm 11.25.0 using `pnpm install --frozen-lockfile` then `pnpm dev`. Select a mesh, drag to orbit, Shift-drag to pan and scroll to zoom. Use the light slider to change shading.
+**Status:** v0.3 Glyph Studio. Run with Node 24 and pnpm 11.25.0 using `pnpm install --frozen-lockfile` then `pnpm dev`. Select a mesh, drag to orbit, Shift-drag to pan and scroll to zoom. Use the light slider to change shading.
 
 ## Product goals
 - Create and inspect six procedural shapes, imported 3D assets and generated terrain in a single 3D scene.
@@ -40,3 +40,8 @@ These files belong at the repository root. When implementation begins, consult A
 
 ## Licensing
 Choose a project license before public release. Review dependencies, fonts and sample assets for redistribution rights; do not assume imported user assets can be redistributed.
+
+## Glyph Studio controls
+Choose Solid for shaded surfaces, Wireframe for triangle edges including diagonals, or Point for vertices. Edges and vertices are depth tested against their own mode. The grid fits the viewport by default. Adjust density or enable Fixed grid for independent columns and rows. Use sparse-to-dense characters including spaces. The last valid ramp stays active during edits. Reset appearance restores the palette, glyphs, grid and lighting.
+
+Drag to orbit, Shift-drag to pan or use two fingers to pan and pinch. With the canvas focused use arrows to orbit, +/- to zoom and Home to reset.
