@@ -44,6 +44,37 @@ function edge(a: Vertex, b: Vertex, x: number, y: number) {
 function inclusive(a: Vertex, b: Vertex) {
 	return a[1] > b[1] || (a[1] === b[1] && a[0] < b[0]);
 }
+export function segment(a: Vertex, b: Vertex) {
+	for (const distance of planes) {
+		const x = distance(a),
+			y = distance(b);
+		if (x < 0 && y < 0) return null;
+		if (x < 0 !== y < 0) {
+			const cut = a.map((v, k) => v + ((b[k] - v) * x) / (x - y));
+			if (x < 0) a = cut;
+			else b = cut;
+		}
+	}
+	return [a, b];
+}
+const cache = new WeakMap<Uint32Array, number[][]>();
+function edges(f: Uint32Array) {
+	const existing = cache.get(f);
+	if (existing) return existing;
+	const seen = new Set<string>(),
+		pairs: number[][] = [];
+	for (let i = 0; i < f.length; i++) {
+		const a = f[i],
+			b = f[i % 3 === 2 ? i - 2 : i + 1],
+			key = [Math.min(a, b), Math.max(a, b)].join("/");
+		if (!seen.has(key)) {
+			seen.add(key);
+			pairs.push([a, b]);
+		}
+	}
+	cache.set(f, pairs);
+	return pairs;
+}
 export class CPU implements RendererBackend {
 	columns = 0;
 	rows = 0;
@@ -122,6 +153,41 @@ export class CPU implements RendererBackend {
 					...apply(m, [p[i], p[i + 1], p[i + 2], 1]),
 					...apply(nm, [n[i], n[i + 1], n[i + 2], 0]).slice(0, 3),
 				]);
+			if (s.mode !== "solid") {
+				const plot = (a: Vertex, b: Vertex, t: number) => {
+					const lerp = (k: number) => a[k] + (b[k] - a[k]) * t;
+					const x = Math.min(w - 1, Math.max(0, Math.floor(lerp(0)))),
+						y = Math.min(h - 1, Math.max(0, Math.floor(lerp(1))));
+					this.shade(
+						y * w + x,
+						Math.fround(lerp(2)),
+						lerp(3),
+						lerp(4),
+						lerp(5),
+						s,
+						key,
+						1,
+					);
+				};
+				if (s.mode === "point") {
+					for (const v of verts)
+						if (planes.every((d) => d(v) >= 0)) {
+							const a = screen(v);
+							plot(a, a, 0);
+						}
+				} else
+					for (const [i, j] of edges(f)) {
+						const pair = segment(verts[i], verts[j]);
+						if (!pair) continue;
+						const [a, b] = pair.map(screen);
+						const count = Math.max(
+							1,
+							Math.ceil(Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]))),
+						);
+						for (let step = 0; step <= count; step++) plot(a, b, step / count);
+					}
+				continue;
+			}
 			for (let i = 0; i < f.length; i += 3) {
 				const poly = clip([verts[f[i]], verts[f[i + 1]], verts[f[i + 2]]]).map(
 					screen,
@@ -150,8 +216,6 @@ export class CPU implements RendererBackend {
 			x1 = Math.min(this.columns - 1, Math.max(a[0], b[0], c[0]) - 0.5);
 		const y0 = Math.max(0, Math.ceil(Math.min(a[1], b[1], c[1]) - 0.5)),
 			y1 = Math.min(this.rows - 1, Math.max(a[1], b[1], c[1]) - 0.5);
-		const [lx, ly, lz] = s.lightDirection,
-			L = Math.hypot(lx, ly, lz) || 1;
 		for (let y = y0; y <= y1; y++)
 			for (let x = x0; x <= x1; x++) {
 				const u = edge(b, c, x + 0.5, y + 0.5),
@@ -173,18 +237,33 @@ export class CPU implements RendererBackend {
 				const nx = u * a[3] + v * b[3] + w * c[3],
 					ny = u * a[4] + v * b[4] + w * c[4],
 					nz = u * a[5] + v * b[5] + w * c[5];
-				const dot =
-					((area > 0 ? -1 : 1) * (nx * lx + ny * ly + nz * lz)) /
-					(L * Math.hypot(nx, ny, nz) || 1);
-				const light = Math.min(1, s.ambient + s.diffuse * Math.max(0, dot));
-				const tone =
-					Math.max(0, Math.min(1, (light - 0.5) * s.contrast + 0.5)) **
-					(1 / s.gamma);
-				this.depth[i] = z;
-				this.ids[i] = key;
-				this.glyphs[i] = Math.floor(
-					(s.invert ? 1 - tone : tone) * (s.glyphs.length - 1),
-				);
+				this.shade(i, z, nx, ny, nz, s, key, area > 0 ? -1 : 1);
 			}
+	}
+	private shade(
+		i: number,
+		z: number,
+		nx: number,
+		ny: number,
+		nz: number,
+		s: RenderSettings,
+		key: number,
+		sign: number,
+	) {
+		if (z >= this.depth[i]) return;
+		const [lx, ly, lz] = s.lightDirection,
+			L = Math.hypot(lx, ly, lz) || 1;
+		const dot =
+			(sign * (nx * lx + ny * ly + nz * lz)) /
+			(L * Math.hypot(nx, ny, nz) || 1);
+		const light = Math.min(1, s.ambient + s.diffuse * Math.max(0, dot));
+		const tone =
+			Math.max(0, Math.min(1, (light - 0.5) * s.contrast + 0.5)) **
+			(1 / s.gamma);
+		this.depth[i] = z;
+		this.ids[i] = key;
+		this.glyphs[i] = Math.floor(
+			(s.invert ? 1 - tone : tone) * (s.glyphs.length - 1),
+		);
 	}
 }
