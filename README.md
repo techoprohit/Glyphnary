@@ -5,7 +5,7 @@ A browser-based, reusable 3D graphics engine and scene editor that renders 3D ge
 **Planning baseline:** 0.1.0-plan · 2026-12-30
 **Repository:** https://github.com/techoprohit/Glyphnary
 
-**Status:** v0.4 Glyph Studio. Run with Node 24 and pnpm 11.25.0 using `pnpm install --frozen-lockfile` then `pnpm dev`. Select a mesh, drag to orbit, Shift-drag to pan and scroll to zoom. Use the light slider to change shading.
+**Status:** v0.5 Scene Editor. Run with Node 24 and pnpm 11.25.0 using `pnpm install --frozen-lockfile` then `pnpm dev`. Select a mesh, drag to orbit, Shift-drag to pan and scroll to zoom. Use the light slider to change shading.
 
 ## Product goals
 - Create and inspect six procedural shapes, imported 3D assets and generated terrain in a single 3D scene.
@@ -50,3 +50,8 @@ Drag to orbit, Shift-drag to pan or use two fingers to pan and pinch. With the c
 Drop one model anywhere in the editor or use **Import model**. Select local BIN companions alongside a glTF file. The 50 MiB limit applies to the whole selection. OBJ polygon faces, ASCII and binary STL, and static uncompressed glTF 2.0 / GLB triangle meshes are supported. Node transforms are baked into fitted geometry. Imported materials, textures and authored normals are omitted. Normals are regenerated. Use a static export without animations, skinning or required extensions. Remote buffers are blocked.
 
 Export snapshots the last displayed camera, grid and palette. Choose PNG for a high-resolution still (up to 4096 px long edge within 16 megapixels), TXT for the current grid with spaces preserved, or GIF for a looping camera orbit (up to 1024 px, 10 seconds, 30 FPS, 120 million cumulative pixels). A Unicode ramp produces UTF-8 text. Choose Classic for ASCII. PNG and GIF need browser support for OffscreenCanvas in workers. Cancel terminates the active job. All processing stays local.
+
+## Scene editor
+Add primitives or import a model to append it to the current scene. Select by clicking visible geometry or the hierarchy. Shift-click extends selection. Choose Move, Rotate or Scale and drag an X/Y/Z handle along its axis. Numeric fields accept local coordinates, degrees and positive scale factors. Multi-edit sets the selected component on every selected object. Rename changes the primary object. Parent changes keep local transforms. Hide affects descendants and Delete removes the subtree. Duplicate copies selected objects sharing mesh data.
+
+Undo and Redo cover object edits (Ctrl/Cmd+Z or Ctrl/Cmd+Shift+Z). The two-object example replaces the current objects and can be undone. Save project downloads a self-contained .glyphnary.json file. Open project replaces the current scene after confirmation and clears edit history. IndexedDB stores the latest scene on this browser and origin after 800 ms of inactivity. Wait for “Saved locally” before closing. Save a project file for backups or to move between devices. Render exports omit the editor handles.

@@ -263,3 +263,92 @@ p[role="alert"] {
 	border-bottom: 1px solid #354545;
 	padding-bottom: 6px;
 }
+section {
+	grid-template-columns: 285px minmax(0, 1fr) 294px;
+}
+.hierarchy {
+	border-right: 1px solid #283639;
+	padding: 0 14px 16px;
+}
+.hierarchy nav {
+	align-items: center;
+}
+.hierarchy .upload {
+	margin: 0;
+}
+.notice {
+	font-size: 12px;
+	color: #aacabf;
+	margin: 10px 0;
+	line-height: 1.5;
+}
+.tree {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 58px;
+	gap: 4px;
+	margin: 4px 0;
+}
+.tree button:first-child {
+	text-align: left;
+	text-overflow: ellipsis;
+	overflow: hidden;
+	white-space: nowrap;
+}
+.add,
+.coords {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 5px;
+}
+.hierarchy .add button {
+	padding: 9px 2px;
+	font-size: 12px;
+}
+.hierarchy .coords input {
+	background: #0a1011;
+	border: 1px solid #394745;
+	color: #ddf8ea;
+	border-radius: 5px;
+	padding: 8px 3px;
+}
+.coords > div {
+	font-size: 11px;
+	margin: 9px 0 0;
+}
+.sample {
+	margin-top: 18px;
+}
+.hierarchy button:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+@media (max-width: 1020px) {
+	section {
+		grid-template-columns: 1fr 1fr;
+		grid-template-rows: 50% minmax(0, 1fr);
+	}
+	canvas {
+		grid-column: 1 / -1;
+		grid-row: 1;
+	}
+	aside {
+		min-width: 0;
+		border-top: 1px solid #354545;
+	}
+}
+@media (max-width: 600px) {
+	section {
+		display: block;
+		overflow: auto;
+	}
+	canvas {
+		display: block;
+		position: sticky;
+		top: 0;
+		height: 40%;
+		z-index: 1;
+	}
+	aside {
+		overflow: visible;
+	}
+}
