@@ -5,7 +5,7 @@ A browser-based, reusable 3D graphics engine and scene editor that renders 3D ge
 **Planning baseline:** 0.1.0-plan · 2026-12-30
 **Repository:** https://github.com/techoprohit/Glyphnary
 
-**Status:** v0.3 Glyph Studio. Run with Node 24 and pnpm 11.25.0 using `pnpm install --frozen-lockfile` then `pnpm dev`. Select a mesh, drag to orbit, Shift-drag to pan and scroll to zoom. Use the light slider to change shading.
+**Status:** v0.4 Glyph Studio. Run with Node 24 and pnpm 11.25.0 using `pnpm install --frozen-lockfile` then `pnpm dev`. Select a mesh, drag to orbit, Shift-drag to pan and scroll to zoom. Use the light slider to change shading.
 
 ## Product goals
 - Create and inspect six procedural shapes, imported 3D assets and generated terrain in a single 3D scene.
@@ -45,3 +45,8 @@ Choose a project license before public release. Review dependencies, fonts and s
 Choose Solid for shaded surfaces, Wireframe for triangle edges including diagonals, or Point for vertices. Edges and vertices are depth tested against their own mode. The grid fits the viewport by default. Adjust density or enable Fixed grid for independent columns and rows. Use sparse-to-dense characters including spaces. The last valid ramp stays active during edits. Reset appearance restores the palette, glyphs, grid and lighting.
 
 Drag to orbit, Shift-drag to pan or use two fingers to pan and pinch. With the canvas focused use arrows to orbit, +/- to zoom and Home to reset.
+
+## Import and export
+Drop one model anywhere in the editor or use **Import model**. Select local BIN companions alongside a glTF file. The 50 MiB limit applies to the whole selection. OBJ polygon faces, ASCII and binary STL, and static uncompressed glTF 2.0 / GLB triangle meshes are supported. Node transforms are baked into fitted geometry. Imported materials, textures and authored normals are omitted. Normals are regenerated. Use a static export without animations, skinning or required extensions. Remote buffers are blocked.
+
+Export snapshots the last displayed camera, grid and palette. Choose PNG for a high-resolution still (up to 4096 px long edge within 16 megapixels), TXT for the current grid with spaces preserved, or GIF for a looping camera orbit (up to 1024 px, 10 seconds, 30 FPS, 120 million cumulative pixels). A Unicode ramp produces UTF-8 text. Choose Classic for ASCII. PNG and GIF need browser support for OffscreenCanvas in workers. Cancel terminates the active job. All processing stays local.

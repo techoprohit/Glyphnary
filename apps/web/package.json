@@ -5,7 +5,14 @@
 	"dependencies": {
 		"@glyphnary/core": "workspace:*",
 		"@glyphnary/renderer": "workspace:*",
+		"earcut": "^3.3.0",
+		"gifenc": "^1.0.3",
 		"react": "19",
-		"react-dom": "19"
+		"react-dom": "19",
+		"three": "0.180.0"
+	},
+	"devDependencies": {
+		"@types/earcut": "^3.2.4",
+		"@types/three": "0.180.0"
 	}
 }

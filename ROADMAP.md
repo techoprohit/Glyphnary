@@ -25,11 +25,11 @@ Exit: 6 shapes render visibly as real glyphs; depth order and clipping verified;
 - [ ] P3.5 Visual fixture and viewport regressions, measured performance dashboard.
 Exit: all controls update real frame; 360px layout, touch gestures, mode/charset/depth tests pass.
 ## P4 · v0.4.0 · Import and export · Weeks 7–8 · GE-08/10/12
-- [ ] P4.1 Asset worker and budget validation; OBJ/STL parsers and parser fixtures.
-- [ ] P4.2 glTF/GLB static subset + hierarchy and companion files; unsupported feature warnings.
-- [ ] P4.3 Upload UI, atomic import, cancellation, model stats and fit.
-- [ ] P4.4 TXT/PNG capture and export, isolated frame composition.
-- [ ] P4.5 GIF orbit animation, worker encoder, progress/cancel, limits and decode checks.
+- [x] P4.1 Asset worker and budget validation; OBJ/STL parsers and parser fixtures.
+- [x] P4.2 glTF/GLB static subset + hierarchy and companion files; unsupported feature warnings.
+- [x] P4.3 Upload UI, atomic import, cancellation, model stats and fit.
+- [x] P4.4 TXT/PNG capture and export, isolated frame composition.
+- [x] P4.5 GIF orbit animation, worker encoder, progress/cancel, limits and decode checks.
 Exit: supported fixtures import safely, three downloadable formats validated, failed jobs do not change scene.
 ## P5 · v0.5.0 · Scene editor · Weeks 9–10 · GE-15
 - [ ] P5.1 Command model, hierarchy, entity selection/picking and CRUD.
