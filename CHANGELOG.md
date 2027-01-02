@@ -18,3 +18,7 @@
 ## v0.4 · 2027-01-02
 - Added local model picking and drop, fitted multi-mesh geometry, PNG, UTF-8 glyph grids and configurable looping GIF exports.
 - Worker jobs support cancellation. GIF shows frame progress. Other jobs use an indeterminate progress bar.
+
+## v0.5 · 2027-01-02
+- Added hierarchy, inherited visibility, multi-selection, ID-buffer picking, editable local transforms, draggable axis handles, duplicate, rename, subtree deletion and 100-step object history.
+- Added portable scene files with embedded meshes and browser-local IndexedDB autosave. Imported meshes remain grouped per source file.

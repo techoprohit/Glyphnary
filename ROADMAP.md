@@ -1,6 +1,6 @@
 # Development roadmap
 
-Glyph playground implemented. Benchmark and persistent visual fixtures pending. Estimate 16+ weeks at ~15–20 hours/week for one developer. Calendar is a planning estimate; advance by exit gates, not dates. GPU parity, robust imports and physics may add substantial time. IDs refer to PRODUCT_SPEC.md.
+Scene editor implemented. Benchmark and persistent visual fixtures pending. Estimate 16+ weeks at ~15–20 hours/week for one developer. Calendar is a planning estimate; advance by exit gates, not dates. GPU parity, robust imports and physics may add substantial time. IDs refer to PRODUCT_SPEC.md.
 
 ## P1 · v0.1.0 · Foundation · Week 1
 - [x] P1.1 Set up private pnpm workspaces, strict TypeScript, Vite/React, lint/format/test scripts, CI, ignore files.
@@ -32,11 +32,11 @@ Exit: all controls update real frame; 360px layout, touch gestures, mode/charset
 - [x] P4.5 GIF orbit animation, worker encoder, progress/cancel, limits and decode checks.
 Exit: supported fixtures import safely, three downloadable formats validated, failed jobs do not change scene.
 ## P5 · v0.5.0 · Scene editor · Weeks 9–10 · GE-15
-- [ ] P5.1 Command model, hierarchy, entity selection/picking and CRUD.
-- [ ] P5.2 Transform inspector, multi-select, visibility, reparent validation.
-- [ ] P5.3 Transform gizmos, history batching, undo/redo.
-- [ ] P5.4 Versioned portable scene serialization; IndexedDB autosave and recovery.
-- [ ] P5.5 Multi-object example and round-trip/corrupt-file tests.
+- [x] P5.1 Command model, hierarchy, entity selection/picking and CRUD.
+- [x] P5.2 Transform inspector, multi-select, visibility, reparent validation.
+- [x] P5.3 Transform gizmos, history batching, undo/redo.
+- [x] P5.4 Versioned portable scene serialization; IndexedDB autosave and recovery.
+- [x] P5.5 Multi-object example and round-trip/corrupt-file tests.
 Exit: multi-object scene editable, saved/reloaded including assets; undo/redo and picking verified.
 ## P6 · v0.6.0 · Terrain · Week 11 · GE-11
 - [ ] P6.1 Deterministic noise/fBm, heightfield mesh, normals and reproducibility tests.

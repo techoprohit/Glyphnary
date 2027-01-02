@@ -1,17 +1,10 @@
-import { useFiles, type Model } from "./files";
+import { useEditor } from "./editor";
+import { useFiles } from "./files";
 import { paint, type Snapshot } from "./output";
-import {
-	geometry,
-	identity,
-	initial,
-	Scene,
-	shapes,
-	type Shape,
-	type Camera,
-} from "@glyphnary/core";
+import { initial, type Camera } from "@glyphnary/core";
 import { parseRamp, ramps } from "./appearance";
 import { CPU } from "@glyphnary/renderer";
-import { useMemo, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
 const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
@@ -50,34 +43,43 @@ function Studio() {
 	}
 	const canvas = useRef<HTMLCanvasElement>(null),
 		stats = useRef<HTMLElement>(null);
-	const [shape, choose] = useState<Shape>("Cube"),
-		[camera, set] = useState<Camera>(home);
-	const [model, imported] = useState<Model | null>(null);
+	const [camera, set] = useState<Camera>(home);
 	const snapshot = useRef<Snapshot | null>(null);
-	const files = useFiles(snapshot, (m) => {
-		imported(m);
-		set({ ...home });
-		phase.current = 0;
-		play(false);
-	});
-	const objects = useMemo(() => {
-		const scene = new Scene();
-		if (model) {
-			model.meshes.forEach((mesh, i) => {
-				scene.register(String(i), mesh);
-				scene.add(String(i), identity(), null, String(i));
-			});
-			return scene.snapshot();
-		}
-		scene.register(shape, geometry(shape));
-		scene.add(shape, identity(), null, shape);
-		return scene.snapshot();
-	}, [shape, model]);
 	const [spin, play] = useState(
 		!matchMedia("(prefers-reduced-motion: reduce)").matches,
 	);
 	const [angle, light] = useState(25),
 		phase = useRef(0);
+	const editor = useEditor(
+		{ camera, style, mode, angle },
+		(s) => {
+			set(s.camera);
+			edit(s.style);
+			type(s.style.ramp);
+			selectMode(s.mode);
+			light(s.angle);
+			phase.current = 0;
+			play(false);
+		},
+		phase,
+		() => play(false),
+	);
+	const { objects, overlay } = editor;
+	const files = useFiles(snapshot, (m) => editor.add(m.name, m.meshes));
+	useEffect(() => {
+		function keys(e: KeyboardEvent) {
+			if (
+				!(e.ctrlKey || e.metaKey) ||
+				e.key.toLowerCase() !== "z" ||
+				e.target instanceof HTMLInputElement
+			)
+				return;
+			e.preventDefault();
+			editor.travel(!e.shiftKey);
+		}
+		window.addEventListener("keydown", keys);
+		return () => window.removeEventListener("keydown", keys);
+	}, [editor]);
 	const drag = useRef(
 		new Map<number, { x: number; y: number; pan: boolean }>(),
 	);
@@ -158,6 +160,7 @@ function Studio() {
 			snapshot.current = shot;
 			cpu.render(objects, shot.camera, shot.settings);
 			paint(ctx, cpu, shot.settings, w, h, aspect);
+			overlay(ctx, shot, w, h, cpu);
 			const info =
 				cols +
 				" × " +
@@ -184,7 +187,7 @@ function Studio() {
 			cancelAnimationFrame(frame);
 			cpu.dispose();
 		};
-	}, [camera, objects, angle, spin, style, mode]);
+	}, [camera, objects, angle, spin, style, mode, overlay]);
 	return (
 		<main
 			onDragOver={(e) => e.preventDefault()}
@@ -196,7 +199,7 @@ function Studio() {
 		>
 			<header>
 				<strong>✳ Glyphnary</strong>
-				<small>CPU renderer / v0.4</small>
+				<small>CPU renderer / v0.5</small>
 				<button
 					type="button"
 					onClick={() => {
@@ -221,9 +224,10 @@ function Studio() {
 				))}
 			</div>
 			<section>
+				{editor.panel}
 				<canvas
 					ref={canvas}
-					aria-label={`${model?.name ?? shape} ASCII rendering`}
+					aria-label="Scene ASCII rendering"
 					tabIndex={0}
 					onKeyDown={(e) => {
 						if (
@@ -274,16 +278,30 @@ function Studio() {
 					onPointerDown={(e) => {
 						play(false);
 						e.currentTarget.setPointerCapture(e.pointerId);
+						if (editor.down(e.nativeEvent.offsetX, e.nativeEvent.offsetY))
+							return;
 						drag.current.set(e.pointerId, {
 							x: e.clientX,
 							y: e.clientY,
 							pan: e.shiftKey || e.button === 2,
 						});
 					}}
+					onPointerUp={(e) =>
+						editor.up(
+							e.nativeEvent.offsetX,
+							e.nativeEvent.offsetY,
+							e.currentTarget.clientWidth,
+							e.currentTarget.clientHeight,
+							e.shiftKey || e.ctrlKey || e.metaKey,
+						)
+					}
+					onPointerCancel={() => editor.up(0, 0, 1, 1, false, true)}
 					onLostPointerCapture={(e) => {
 						drag.current.delete(e.pointerId);
 					}}
 					onPointerMove={(e) => {
+						if (editor.move(e.nativeEvent.offsetX, e.nativeEvent.offsetY))
+							return;
 						const p = drag.current.get(e.pointerId);
 						if (!p) return;
 						let dx = e.clientX - p.x,
@@ -337,27 +355,6 @@ function Studio() {
 				/>
 				<aside>
 					{files.controls}
-					<h2>Geometry</h2>
-					{model && (
-						<div className="model">
-							{model.name} · {model.meshes.length} meshes
-						</div>
-					)}
-					<nav>
-						{shapes.map((name) => (
-							<button
-								key={name}
-								type="button"
-								aria-pressed={!model && shape === name}
-								onClick={() => {
-									imported(null);
-									choose(name);
-								}}
-							>
-								{name}
-							</button>
-						))}
-					</nav>
 					<h2>Glyphs</h2>
 					<label>
 						<input

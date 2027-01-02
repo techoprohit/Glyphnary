@@ -32,3 +32,6 @@ For each PR: install frozen lockfile, format/lint, typecheck, unit, browser buil
 
 ## P4 verification
 Run pnpm test for polygon triangulation, malformed references, remote URI rejection and text spacing. Browser smoke procedure: select one triangle in ASCII and binary STL, a glTF with a separate BIN, a GLB and an OBJ. Load a bad index and confirm the previous model remains. Drop an OBJ on the canvas. Select Torus, export all formats and decode downloads. Check rectangular text, PNG long edge, GIF frame count, motion and repeat flag. Start another GIF and cancel before completion.
+
+## P5 browser smoke
+Pick the cube, drag X in Move, Rotate and Scale, undo once per drag and compare numeric values. Rename, add a sphere, reparent, duplicate, delete, undo, redo and toggle visibility. Append OBJ and save. Reload after local save and open the downloaded project over a changed scene. Verify all three items return. Check widths 360, 768 and 1440.
