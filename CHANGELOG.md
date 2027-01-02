@@ -14,3 +14,7 @@
 
 ## Glyph Studio · 2027-01-02
 - Added clipped wire and vertex rendering, variable grid, glyph presets and custom ramps, palette and tone controls, keyboard navigation, pinch and pan. Added six tests.
+
+## v0.4 · 2027-01-02
+- Added local model picking and drop, fitted multi-mesh geometry, PNG, UTF-8 glyph grids and configurable looping GIF exports.
+- Worker jobs support cancellation. GIF shows frame progress. Other jobs use an indeterminate progress bar.

@@ -112,3 +112,6 @@ Asset registry owns meshes by ID; geometry edits replace mesh and bump version. 
 - ADR-006 CPU fallback mandatory; WebGL2 deferred to avoid a third implementation.
 - ADR-007 no server unless a separate requirement is approved.
 - ADR-008 browser-compatible monorepo; pnpm workspace only initially, task runner added only if useful.
+
+### ADR-009 · Local file processing
+P4 keeps the file worker and shared canvas painter in apps/web/src. The worker uses Three.js STLLoader and GLTFLoader for decoding and transform baking, earcut for OBJ polygons, and gifenc for incremental encoding. The custom CPU backend renders every frame. Worker termination releases temporary buffers and object URLs. The v0.4 editor fits the whole import as a single selection, preserving relative transforms in baked vertices. Editable hierarchy is deferred to the scene editor.

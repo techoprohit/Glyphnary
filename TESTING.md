@@ -29,3 +29,6 @@ Record OS, browser version, CPU/GPU, power mode, renderer mode, DPR, logical gri
 
 ## CI and manual
 For each PR: install frozen lockfile, format/lint, typecheck, unit, browser build, Chromium CPU smoke, relevant integration. Normalize screenshots. GPU tests tagged and reported skipped when unavailable. Release verify Windows Chromium/Edge, Firefox CPU fallback, Safari where accessible, Android/iOS touch if available. Record exact untested environments and limitations. Test export failure/cancel, malformed files, context lost, quota failure, resize and background-resume. Report actual command exit codes; never count skipped tests as passes.
+
+## P4 verification
+Run pnpm test for polygon triangulation, malformed references, remote URI rejection and text spacing. Browser smoke procedure: select one triangle in ASCII and binary STL, a glTF with a separate BIN, a GLB and an OBJ. Load a bad index and confirm the previous model remains. Drop an OBJ on the canvas. Select Torus, export all formats and decode downloads. Check rectangular text, PNG long edge, GIF frame count, motion and repeat flag. Start another GIF and cancel before completion.

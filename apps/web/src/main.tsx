@@ -1,3 +1,5 @@
+import { useFiles, type Model } from "./files";
+import { paint, type Snapshot } from "./output";
 import {
 	geometry,
 	identity,
@@ -50,12 +52,27 @@ function Studio() {
 		stats = useRef<HTMLElement>(null);
 	const [shape, choose] = useState<Shape>("Cube"),
 		[camera, set] = useState<Camera>(home);
+	const [model, imported] = useState<Model | null>(null);
+	const snapshot = useRef<Snapshot | null>(null);
+	const files = useFiles(snapshot, (m) => {
+		imported(m);
+		set({ ...home });
+		phase.current = 0;
+		play(false);
+	});
 	const objects = useMemo(() => {
 		const scene = new Scene();
+		if (model) {
+			model.meshes.forEach((mesh, i) => {
+				scene.register(String(i), mesh);
+				scene.add(String(i), identity(), null, String(i));
+			});
+			return scene.snapshot();
+		}
 		scene.register(shape, geometry(shape));
 		scene.add(shape, identity(), null, shape);
 		return scene.snapshot();
-	}, [shape]);
+	}, [shape, model]);
 	const [spin, play] = useState(
 		!matchMedia("(prefers-reduced-motion: reduce)").matches,
 	);
@@ -113,15 +130,16 @@ function Studio() {
 				start = time;
 			}
 			const a = (angle * Math.PI) / 180;
-			cpu.render(
+			const shot: Snapshot = {
 				objects,
-				{
+				aspect,
+				camera: {
 					...camera,
 					azimuth: camera.azimuth + phase.current,
 					distance: camera.distance * Math.max(1, h / w),
 					orthoHeight: camera.orthoHeight * Math.max(1, h / w),
 				},
-				{
+				settings: {
 					columns: cols,
 					rows,
 					glyphs: ramp,
@@ -136,31 +154,17 @@ function Studio() {
 					foreground: style.ink,
 					background: style.paper,
 				},
-			);
-			ctx.fillStyle = style.paper;
-			ctx.fillRect(0, 0, w, h);
-			ctx.font = `bold ${Math.min(h / rows, w / cols / aspect)}px monospace`;
-			ctx.textBaseline = "middle";
-			ctx.textAlign = "center";
-			ctx.fillStyle = style.ink;
-			for (let i = 0; i < cpu.ids.length; i++)
-				if (cpu.ids[i]) {
-					const g = cpu.glyphs[i];
-					ctx.globalAlpha =
-						ramp.length === 1 ? 1 : 0.55 + (0.45 * g) / (ramp.length - 1);
-					ctx.fillText(
-						ramp[g],
-						(((i % cols) + 0.5) * w) / cols,
-						((Math.floor(i / cols) + 0.5) * h) / rows,
-					);
-				}
-			ctx.globalAlpha = 1;
+			};
+			snapshot.current = shot;
+			cpu.render(objects, shot.camera, shot.settings);
+			paint(ctx, cpu, shot.settings, w, h, aspect);
 			const info =
 				cols +
 				" × " +
 				rows +
 				" cells   /   " +
-				(objects[0].mesh?.indices.length ?? 0) / 3 +
+				objects.reduce((total, o) => total + (o.mesh?.indices.length ?? 0), 0) /
+					3 +
 				" triangles  /  " +
 				(spin ? fps : "Paused");
 			if (stats.current && stats.current.textContent !== info)
@@ -182,10 +186,17 @@ function Studio() {
 		};
 	}, [camera, objects, angle, spin, style, mode]);
 	return (
-		<main>
+		<main
+			onDragOver={(e) => e.preventDefault()}
+			onDrop={(e) => {
+				e.preventDefault();
+				if (e.dataTransfer.files.length)
+					files.start(Array.from(e.dataTransfer.files));
+			}}
+		>
 			<header>
 				<strong>✳ Glyphnary</strong>
-				<small>CPU renderer / v0.3</small>
+				<small>CPU renderer / v0.4</small>
 				<button
 					type="button"
 					onClick={() => {
@@ -212,7 +223,7 @@ function Studio() {
 			<section>
 				<canvas
 					ref={canvas}
-					aria-label={`${shape} ASCII rendering`}
+					aria-label={`${model?.name ?? shape} ASCII rendering`}
 					tabIndex={0}
 					onKeyDown={(e) => {
 						if (
@@ -325,14 +336,23 @@ function Studio() {
 					}}
 				/>
 				<aside>
+					{files.controls}
 					<h2>Geometry</h2>
+					{model && (
+						<div className="model">
+							{model.name} · {model.meshes.length} meshes
+						</div>
+					)}
 					<nav>
 						{shapes.map((name) => (
 							<button
 								key={name}
 								type="button"
-								aria-pressed={shape === name}
-								onClick={() => choose(name)}
+								aria-pressed={!model && shape === name}
+								onClick={() => {
+									imported(null);
+									choose(name);
+								}}
 							>
 								{name}
 							</button>
