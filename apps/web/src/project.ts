@@ -1,3 +1,4 @@
+import { valid, type Terrain } from "@glyphnary/terrain";
 import {
 	identity,
 	mul,
@@ -21,6 +22,7 @@ const object = z.object({
 	position: vec,
 	rotation: vec,
 	scale: z.tuple([positive, positive, positive]),
+	terrain: z.custom<Terrain>(valid).optional(),
 	asset: z.int().nonnegative(),
 });
 const schema = z.object({
@@ -184,7 +186,7 @@ export function unpack(input: unknown) {
 			throw Error("Invalid mesh data");
 		return Uint8Array.from(raw, (c) => c.charCodeAt(0)).buffer;
 	}
-	const groups = assets.map((group) =>
+	const groups: MeshData[][] = assets.map((group) =>
 		group.map((m) => {
 			const positions = new Float32Array(bytes(m.p)),
 				normals = new Float32Array(bytes(m.n)),
@@ -202,6 +204,16 @@ export function unpack(input: unknown) {
 	);
 	const items = nodes.map(({ asset, ...n }) => {
 		if (!groups[asset]) throw Error("Missing mesh");
+		if (n.terrain) {
+			const mesh = groups[asset][0];
+			if (
+				groups[asset].length !== 1 ||
+				mesh.positions.length !== 3 * (n.terrain.resolution + 1) ** 2 ||
+				mesh.indices.length !== 6 * n.terrain.resolution ** 2
+			)
+				throw Error("Mismatched terrain data");
+			mesh.heightShading = n.terrain.shading;
+		}
 		return { ...n, meshes: groups[asset] };
 	});
 	check(items);

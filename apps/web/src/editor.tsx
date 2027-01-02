@@ -1,3 +1,4 @@
+import { TerrainPanel } from "./terrain";
 import { useState, useRef, useMemo, useEffect } from "react";
 import {
 	geometry,
@@ -439,6 +440,25 @@ export function useEditor(
 						</button>
 					))}
 				</nav>
+				<TerrainPanel
+					key={current?.id ?? "new"}
+					value={current?.terrain}
+					apply={(terrain, mesh) => {
+						if (current?.terrain)
+							return commit(
+								nodes.map((n) =>
+									n === current ? { ...n, terrain, meshes: [mesh] } : n,
+								),
+							);
+						const n = item("Terrain", [mesh]);
+						n.terrain = terrain;
+						n.position = [0, -1, 0];
+						n.scale = [0.22, 0.22, 0.22];
+						if (!commit([...nodes, n])) return false;
+						pick([n.id]);
+						return true;
+					}}
+				/>
 				<h2>Hierarchy</h2>
 				{rows.map(({ node: n, depth, shown }) => (
 					<div

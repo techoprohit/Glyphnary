@@ -1,6 +1,6 @@
 # Development roadmap
 
-Scene editor implemented. Benchmark and persistent visual fixtures pending. Estimate 16+ weeks at ~15–20 hours/week for one developer. Calendar is a planning estimate; advance by exit gates, not dates. GPU parity, robust imports and physics may add substantial time. IDs refer to PRODUCT_SPEC.md.
+Terrain editing implemented. Benchmark and persistent visual fixtures pending. Estimate 16+ weeks at ~15–20 hours/week for one developer. Calendar is a planning estimate; advance by exit gates, not dates. GPU parity, robust imports and physics may add substantial time. IDs refer to PRODUCT_SPEC.md.
 
 ## P1 · v0.1.0 · Foundation · Week 1
 - [x] P1.1 Set up private pnpm workspaces, strict TypeScript, Vite/React, lint/format/test scripts, CI, ignore files.
@@ -39,9 +39,9 @@ Exit: supported fixtures import safely, three downloadable formats validated, fa
 - [x] P5.5 Multi-object example and round-trip/corrupt-file tests.
 Exit: multi-object scene editable, saved/reloaded including assets; undo/redo and picking verified.
 ## P6 · v0.6.0 · Terrain · Week 11 · GE-11
-- [ ] P6.1 Deterministic noise/fBm, heightfield mesh, normals and reproducibility tests.
-- [ ] P6.2 Worker preview/regeneration, seed/settings inspector, cancellation/latest-job guard.
-- [ ] P6.3 Scene integration + serialization, multi-object terrain example.
+- [x] P6.1 Deterministic noise/fBm, heightfield mesh, normals and reproducibility tests.
+- [x] P6.2 Worker preview/regeneration, seed/settings inspector, cancellation/latest-job guard.
+- [x] P6.3 Scene integration + serialization, multi-object terrain example.
 Exit: repeated same seed/settings produces same geometry; UI remains usable during generation.
 ## P7 · v0.7.0 · GPU · Weeks 12–14 · GE-13
 - [ ] P7.1 Feature detect, initialize device, shared backend factory and switching with fresh canvas as needed.

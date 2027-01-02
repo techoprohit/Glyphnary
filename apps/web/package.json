@@ -5,6 +5,7 @@
 	"dependencies": {
 		"@glyphnary/core": "workspace:*",
 		"@glyphnary/renderer": "workspace:*",
+		"@glyphnary/terrain": "workspace:*",
 		"earcut": "^3.3.0",
 		"gifenc": "^1.0.3",
 		"idb-keyval": "^6.3.0",

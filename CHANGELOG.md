@@ -22,3 +22,7 @@
 ## v0.5 · 2027-01-02
 - Added hierarchy, inherited visibility, multi-selection, ID-buffer picking, editable local transforms, draggable axis handles, duplicate, rename, subtree deletion and 100-step object history.
 - Added portable scene files with embedded meshes and browser-local IndexedDB autosave. Imported meshes remain grouped per source file.
+
+## v0.6 · 2027-01-02
+- Added a seeded Perlin terrain generator, Mountains, Valleys and Foothills presets, cancellable worker generation and editable terrain in existing scenes.
+- Added height shading for solid, wireframe and point rendering. Project files include versioned generation settings and the fitted mesh.
