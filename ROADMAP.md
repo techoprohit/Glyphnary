@@ -1,20 +1,20 @@
 # Development roadmap
 
-Foundation in progress. Camera diagnostics use a sampled surface. Estimate 16+ weeks at ~15–20 hours/week for one developer. Calendar is a planning estimate; advance by exit gates, not dates. GPU parity, robust imports and physics may add substantial time. IDs refer to PRODUCT_SPEC.md.
+CPU rendering implemented. Benchmark pending. Estimate 16+ weeks at ~15–20 hours/week for one developer. Calendar is a planning estimate; advance by exit gates, not dates. GPU parity, robust imports and physics may add substantial time. IDs refer to PRODUCT_SPEC.md.
 
 ## P1 · v0.1.0 · Foundation · Week 1
 - [x] P1.1 Set up private pnpm workspaces, strict TypeScript, Vite/React, lint/format/test scripts, CI, ignore files.
 - [x] P1.2 Implement typed Vec3, Vec4, Mat4 and quaternion with tested conventions, inverse/transpose.
 - [x] P1.3 Implement mesh validation, scene/entity registry, TRS and parent transforms.
 - [x] P1.4 Implement camera view/projection, render settings and backend contracts.
-- [ ] P1.5 App shell, engine lifecycle and resize/input hooks; temporary diagnostics clearly marked.
+- [x] P1.5 App shell, engine lifecycle and resize/input hooks; temporary diagnostics clearly marked.
 Exit: fresh install/build/typecheck/test succeed; matrix/camera/scene fixtures pass. No fake 3D output. Docs updated for actual dependencies.
 ## P2 · v0.2.0 · CPU 3D · Weeks 2–4 · GE-01/02/03/04
-- [ ] P2.1 Rotating cube: positions/index normals and clip transform; triangle clipping/trivial reject tests.
-- [ ] P2.2 Implement cell-space triangle coverage, depth and entity ID buffer; fixture near/far triangles and shared edges.
-- [ ] P2.3 Ambient/directional diffuse, normal matrix, glyph quantizer and Canvas presenter.
-- [ ] P2.4 Generate sphere, torus, cylinder, cone and plane; geometry tests and primitive selector.
-- [ ] P2.5 Orbit, pan, zoom, reset and projection, fit object; mouse inputs.
+- [x] P2.1 Rotating cube: positions/index normals and clip transform; triangle clipping/trivial reject tests.
+- [x] P2.2 Implement cell-space triangle coverage, depth and entity ID buffer; fixture near/far triangles and shared edges.
+- [x] P2.3 Ambient/directional diffuse, normal matrix, glyph quantizer and Canvas presenter.
+- [x] P2.4 Generate sphere, torus, cylinder, cone and plane; geometry tests and primitive selector.
+- [x] P2.5 Orbit, pan, zoom, reset and projection, fit object; mouse inputs.
 - [ ] P2.6 Performance baseline, static dirty rendering, CPU capture contract.
 Exit: 6 shapes render visibly as real glyphs; depth order and clipping verified; no reliance on off-the-shelf 3D renderer.
 ## P3 · v0.3.0 · Glyph playground · Weeks 5–6 · GE-03/05/06/07/09

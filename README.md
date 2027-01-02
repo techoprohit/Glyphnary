@@ -5,7 +5,7 @@ A browser-based, reusable 3D graphics engine and scene editor that renders 3D ge
 **Planning baseline:** 0.1.0-plan · 2026-12-30
 **Repository:** https://github.com/techoprohit/Glyphnary
 
-**Status:** v0.1 foundation in progress. Run with Node 24 and pnpm 11.25.0 using `pnpm install --frozen-lockfile` then `pnpm dev`. The camera lab projects sample points. Depth-tested triangle rendering follows in P2.
+**Status:** v0.2 CPU studio. Run with Node 24 and pnpm 11.25.0 using `pnpm install --frozen-lockfile` then `pnpm dev`. Select a mesh, drag to orbit, Shift-drag to pan and scroll to zoom. Use the light slider to change shading.
 
 ## Product goals
 - Create and inspect six procedural shapes, imported 3D assets and generated terrain in a single 3D scene.

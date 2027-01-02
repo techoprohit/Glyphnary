@@ -8,3 +8,6 @@
 
 ## Unreleased
 - Added workspace, CI, core math, scene registry, camera projection diagnostics and four Vitest tests. Renderer lifecycle integration remains open.
+
+## CPU studio · 2027-01-02
+- Added six procedural meshes, clipped CPU depth rendering, lighting, camera controls and nine tests. Performance baseline pending.
