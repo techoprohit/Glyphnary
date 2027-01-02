@@ -3,7 +3,8 @@ import { useFiles } from "./files";
 import { paint, type Snapshot } from "./output";
 import { initial, type Camera } from "@glyphnary/core";
 import { parseRamp, ramps } from "./appearance";
-import { CPU } from "@glyphnary/renderer";
+import { useBackend } from "./backend";
+import { WebGPU } from "@glyphnary/renderer";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
@@ -22,6 +23,8 @@ const defaults = {
 	ramp: ramps.Classic,
 };
 function Studio() {
+	const { surface, backend, requested, change, warning, fallback } =
+		useBackend();
 	const [style, edit] = useState(defaults);
 	const [mode, selectMode] = useState<"solid" | "wireframe" | "point">("solid");
 	const [draft, type] = useState(defaults.ramp);
@@ -103,8 +106,7 @@ function Studio() {
 		const el = canvas.current,
 			ctx = el?.getContext("2d");
 		if (!el || !ctx) return;
-		const cpu = new CPU(),
-			ramp = parseRamp(style.ramp) ?? Array.from(ramps.Classic);
+		const ramp = parseRamp(style.ramp) ?? Array.from(ramps.Classic);
 		let start = 0,
 			frames = 0,
 			fps = "";
@@ -158,9 +160,22 @@ function Studio() {
 				},
 			};
 			snapshot.current = shot;
-			cpu.render(objects, shot.camera, shot.settings);
-			paint(ctx, cpu, shot.settings, w, h, aspect);
-			overlay(ctx, shot, w, h, cpu);
+			if (backend instanceof WebGPU) {
+				try {
+					backend.resize(cols, rows, el.width, el.height);
+					backend.render(objects, shot.camera, shot.settings);
+					shot.capture = () => backend.captureFrame();
+					ctx.clearRect(0, 0, w, h);
+				} catch (error) {
+					fallback(String(error));
+					return;
+				}
+			} else {
+				const cpu = backend;
+				cpu.render(objects, shot.camera, shot.settings);
+				paint(ctx, cpu, shot.settings, w, h, aspect);
+			}
+			overlay(ctx, shot, w, h, backend);
 			const info =
 				cols +
 				" × " +
@@ -185,9 +200,8 @@ function Studio() {
 		return () => {
 			observer.disconnect();
 			cancelAnimationFrame(frame);
-			cpu.dispose();
 		};
-	}, [camera, objects, angle, spin, style, mode, overlay]);
+	}, [camera, objects, angle, spin, style, mode, overlay, backend, fallback]);
 	return (
 		<main
 			onDragOver={(e) => e.preventDefault()}
@@ -199,7 +213,7 @@ function Studio() {
 		>
 			<header>
 				<strong>✳ Glyphnary</strong>
-				<small>CPU renderer / v0.6</small>
+				<small>{backend instanceof WebGPU ? "WebGPU" : "CPU"} / v0.7</small>
 				<button
 					type="button"
 					onClick={() => {
@@ -225,135 +239,153 @@ function Studio() {
 			</div>
 			<section>
 				{editor.panel}
-				<canvas
-					ref={canvas}
-					aria-label="Scene ASCII rendering"
-					tabIndex={0}
-					onKeyDown={(e) => {
-						if (
-							![
-								"ArrowUp",
-								"ArrowDown",
-								"ArrowLeft",
-								"ArrowRight",
-								"+",
-								"-",
-								"Home",
-							].includes(e.key)
-						)
-							return;
-						e.preventDefault();
-						play(false);
-						if (e.key === "Home") {
-							phase.current = 0;
-							set({ ...home });
-							return;
-						}
-						if (e.key === "+" || e.key === "-") {
-							zoom(e.key === "+" ? -0.15 : 0.15);
-							return;
-						}
-						set((c) => ({
-							...c,
-							azimuth:
-								c.azimuth +
-								(e.key === "ArrowLeft"
-									? -0.1
-									: e.key === "ArrowRight"
-										? 0.1
-										: 0),
-							elevation: clamp(
-								c.elevation +
-									(e.key === "ArrowUp"
-										? 0.1
-										: e.key === "ArrowDown"
-											? -0.1
-											: 0),
-								-1.55,
-								1.55,
-							),
-						}));
-					}}
-					onContextMenu={(e) => e.preventDefault()}
-					onPointerDown={(e) => {
-						play(false);
-						e.currentTarget.setPointerCapture(e.pointerId);
-						if (editor.down(e.nativeEvent.offsetX, e.nativeEvent.offsetY))
-							return;
-						drag.current.set(e.pointerId, {
-							x: e.clientX,
-							y: e.clientY,
-							pan: e.shiftKey || e.button === 2,
-						});
-					}}
-					onPointerUp={(e) =>
-						editor.up(
-							e.nativeEvent.offsetX,
-							e.nativeEvent.offsetY,
-							e.currentTarget.clientWidth,
-							e.currentTarget.clientHeight,
-							e.shiftKey || e.ctrlKey || e.metaKey,
-						)
-					}
-					onPointerCancel={() => editor.up(0, 0, 1, 1, false, true)}
-					onLostPointerCapture={(e) => {
-						drag.current.delete(e.pointerId);
-					}}
-					onPointerMove={(e) => {
-						if (editor.move(e.nativeEvent.offsetX, e.nativeEvent.offsetY))
-							return;
-						const p = drag.current.get(e.pointerId);
-						if (!p) return;
-						let dx = e.clientX - p.x,
-							dy = e.clientY - p.y;
-						const other = Array.from(drag.current.values()).find(
-							(q) => q !== p,
-						);
-						if (other) {
-							const before = Math.hypot(p.x - other.x, p.y - other.y),
-								after = Math.hypot(e.clientX - other.x, e.clientY - other.y);
-							if (before > 1 && after > 1) zoom(Math.log(before / after));
-							dx /= 2;
-							dy /= 2;
-						}
-						p.x = e.clientX;
-						p.y = e.clientY;
-						if (!p.pan && !other) {
+				<div className="stage">
+					<canvas ref={surface} hidden={!(backend instanceof WebGPU)} />
+					<canvas
+						ref={canvas}
+						aria-label="Scene ASCII rendering"
+						tabIndex={0}
+						onKeyDown={(e) => {
+							if (
+								![
+									"ArrowUp",
+									"ArrowDown",
+									"ArrowLeft",
+									"ArrowRight",
+									"+",
+									"-",
+									"Home",
+								].includes(e.key)
+							)
+								return;
+							e.preventDefault();
+							play(false);
+							if (e.key === "Home") {
+								phase.current = 0;
+								set({ ...home });
+								return;
+							}
+							if (e.key === "+" || e.key === "-") {
+								zoom(e.key === "+" ? -0.15 : 0.15);
+								return;
+							}
 							set((c) => ({
 								...c,
-								azimuth: c.azimuth - dx * 0.01,
-								elevation: clamp(c.elevation + dy * 0.01, -1.55, 1.55),
+								azimuth:
+									c.azimuth +
+									(e.key === "ArrowLeft"
+										? -0.1
+										: e.key === "ArrowRight"
+											? 0.1
+											: 0),
+								elevation: clamp(
+									c.elevation +
+										(e.key === "ArrowUp"
+											? 0.1
+											: e.key === "ArrowDown"
+												? -0.1
+												: 0),
+									-1.55,
+									1.55,
+								),
 							}));
-							return;
-						}
-						const factor =
-							(camera.projection === "perspective"
-								? camera.distance * 2 * Math.tan(camera.fovY / 2)
-								: camera.orthoHeight) /
-							Math.min(
+						}}
+						onContextMenu={(e) => e.preventDefault()}
+						onPointerDown={(e) => {
+							play(false);
+							e.currentTarget.setPointerCapture(e.pointerId);
+							if (editor.down(e.nativeEvent.offsetX, e.nativeEvent.offsetY))
+								return;
+							drag.current.set(e.pointerId, {
+								x: e.clientX,
+								y: e.clientY,
+								pan: e.shiftKey || e.button === 2,
+							});
+						}}
+						onPointerUp={(e) =>
+							editor.up(
+								e.nativeEvent.offsetX,
+								e.nativeEvent.offsetY,
 								e.currentTarget.clientWidth,
 								e.currentTarget.clientHeight,
+								e.shiftKey || e.ctrlKey || e.metaKey,
+							)
+						}
+						onPointerCancel={() => editor.up(0, 0, 1, 1, false, true)}
+						onLostPointerCapture={(e) => {
+							drag.current.delete(e.pointerId);
+						}}
+						onPointerMove={(e) => {
+							if (editor.move(e.nativeEvent.offsetX, e.nativeEvent.offsetY))
+								return;
+							const p = drag.current.get(e.pointerId);
+							if (!p) return;
+							let dx = e.clientX - p.x,
+								dy = e.clientY - p.y;
+							const other = Array.from(drag.current.values()).find(
+								(q) => q !== p,
 							);
-						set((c) => {
-							const a = c.azimuth + phase.current,
-								b = c.elevation,
-								[x, y, z] = c.target;
-							return {
-								...c,
-								target: [
-									x -
-										factor *
-											(dx * Math.cos(a) + dy * Math.sin(a) * Math.sin(b)),
-									y + factor * dy * Math.cos(b),
-									z +
-										factor *
-											(dx * Math.sin(a) - dy * Math.cos(a) * Math.sin(b)),
-								],
-							};
-						});
-					}}
-				/>
+							if (other) {
+								const before = Math.hypot(p.x - other.x, p.y - other.y),
+									after = Math.hypot(e.clientX - other.x, e.clientY - other.y);
+								if (before > 1 && after > 1) zoom(Math.log(before / after));
+								dx /= 2;
+								dy /= 2;
+							}
+							p.x = e.clientX;
+							p.y = e.clientY;
+							if (!p.pan && !other) {
+								set((c) => ({
+									...c,
+									azimuth: c.azimuth - dx * 0.01,
+									elevation: clamp(c.elevation + dy * 0.01, -1.55, 1.55),
+								}));
+								return;
+							}
+							const factor =
+								(camera.projection === "perspective"
+									? camera.distance * 2 * Math.tan(camera.fovY / 2)
+									: camera.orthoHeight) /
+								Math.min(
+									e.currentTarget.clientWidth,
+									e.currentTarget.clientHeight,
+								);
+							set((c) => {
+								const a = c.azimuth + phase.current,
+									b = c.elevation,
+									[x, y, z] = c.target;
+								return {
+									...c,
+									target: [
+										x -
+											factor *
+												(dx * Math.cos(a) + dy * Math.sin(a) * Math.sin(b)),
+										y + factor * dy * Math.cos(b),
+										z +
+											factor *
+												(dx * Math.sin(a) - dy * Math.cos(a) * Math.sin(b)),
+									],
+								};
+							});
+						}}
+					/>
+				</div>
 				<aside>
+					<label>
+						Renderer
+						<select
+							value={requested ? "webgpu" : "cpu"}
+							onChange={(e) => change(e.target.value === "webgpu")}
+						>
+							<option value="cpu">CPU</option>
+							<option value="webgpu">WebGPU</option>
+						</select>
+					</label>
+					{warning && (
+						<small role="status" title={warning}>
+							Using CPU · {warning.slice(0, 80)}
+						</small>
+					)}
 					{files.controls}
 					<h2>Glyphs</h2>
 					<label>

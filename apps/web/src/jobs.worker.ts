@@ -3,12 +3,17 @@ import { GIFEncoder } from "gifenc";
 import { load } from "./model";
 import { paint, textGrid, type Options, type Snapshot } from "./output";
 async function generate(
-	{ camera, settings: s, objects, aspect }: Snapshot,
+	{ camera, settings: s, objects, grid, aspect }: Snapshot,
 	{ size, format, seconds, fps }: Options,
 ) {
 	const cpu = new CPU();
+	if (grid) {
+		cpu.resize(s.columns, s.rows);
+		cpu.glyphs.set(grid.glyphIndices);
+		cpu.ids.set(grid.ids);
+	}
 	if (format === "txt") {
-		cpu.render(objects, camera, s);
+		if (!grid) cpu.render(objects, camera, s);
 		return new Blob([textGrid(cpu, s.glyphs)], {
 			type: "text/plain;charset=utf-8",
 		});
@@ -44,11 +49,12 @@ async function generate(
 	);
 	const pixels = new Uint8Array(w * h);
 	for (let i = 0; i < count; i++) {
-		cpu.render(
-			objects,
-			{ ...camera, azimuth: camera.azimuth + (2 * Math.PI * i) / count },
-			s,
-		);
+		if (!grid)
+			cpu.render(
+				objects,
+				{ ...camera, azimuth: camera.azimuth + (2 * Math.PI * i) / count },
+				s,
+			);
 		paint(ctx, cpu, s, w, h, aspect);
 		if (format === "png") return canvas.convertToBlob({ type: "image/png" });
 		const rgba = ctx.getImageData(0, 0, w, h).data;

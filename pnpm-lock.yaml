@@ -74,6 +74,10 @@ importers:
       '@glyphnary/core':
         specifier: workspace:*
         version: link:../core
+    devDependencies:
+      '@webgpu/types':
+        specifier: ^0.1.74
+        version: 0.1.74
 
   packages/terrain:
     dependencies:

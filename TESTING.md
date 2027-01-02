@@ -38,3 +38,15 @@ Pick the cube, drag X in Move, Rotate and Scale, undo once per drag and compare 
 
 ## P6 terrain
 Unit tests check repeatable buffers, different seeds, normals, grid counts, flat height, bounds and project round trips. Chromium workflow: add terrain alongside the default cube, change presets, replace the seed twice, cancel another edit, verify height shading changes canvas output, save and compare mesh assets after refresh and after opening the JSON. Check undo and viewport widths of 360, 768 and 1440 CSS pixels.
+
+## v0.7 browser regression check
+
+Run `pnpm dev` on localhost and execute this in the browser console.
+
+```js
+console.table(await (await import('/src/gpu-check.ts')).checkGPU())
+```
+
+The check requires WebGPU. It compares six shapes in three modes at 121 × 79, exercises padded readback and single-cell picks, then changes the grid and ramp and checks overlapping cubes in both draw orders. Coverage counts occupancy differences and tone counts glyph differences on occupied cells. Every differing occupied cell must have a counterpart within one cell. The solid smoke threshold is 0.2% combined differences across the grid. Inspect line and point counts separately because native line rasterization differs from CPU edge sampling.
+
+Chromium 158.0.8127.0 on Linux SwiftShader with Vulkan passed the 18 cases. Maximum solid difference was 18 cells on the torus. The browser downloaded TXT, PNG and GIF files. Destroying the active device triggered CPU fallback. These checks do not measure physical GPU throughput or verify every exported pixel. Run the reference benchmark above on physical hardware before release.
