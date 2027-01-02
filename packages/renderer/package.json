@@ -1,0 +1,9 @@
+{
+	"name": "@glyphnary/renderer",
+	"private": true,
+	"type": "module",
+	"exports": "./src/index.ts",
+	"dependencies": {
+		"@glyphnary/core": "workspace:*"
+	}
+}

@@ -76,3 +76,46 @@ output {
 		padding: 10px 24px;
 	}
 }
+nav {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 6px;
+}
+button {
+	cursor: pointer;
+}
+aside button {
+	width: 100%;
+}
+button:hover {
+	border-color: #89dfbb;
+}
+button[aria-pressed="true"],
+.spin {
+	background: #a2efc6;
+	color: #082417;
+}
+.spin {
+	margin-top: 12px;
+}
+canvas {
+	touch-action: none;
+	cursor: grab;
+}
+canvas:active {
+	cursor: grabbing;
+}
+footer {
+	justify-content: space-between;
+}
+section {
+	grid-template-columns: minmax(0, 1fr) 270px;
+}
+@media (max-width: 720px) {
+	section {
+		grid-template-columns: 100%;
+	}
+	nav:first-of-type {
+		grid-template-columns: repeat(3, 1fr);
+	}
+}

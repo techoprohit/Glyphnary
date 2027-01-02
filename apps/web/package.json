@@ -4,6 +4,7 @@
 	"type": "module",
 	"dependencies": {
 		"@glyphnary/core": "workspace:*",
+		"@glyphnary/renderer": "workspace:*",
 		"react": "19",
 		"react-dom": "19"
 	}

@@ -149,6 +149,7 @@ export function cameraMatrix(c: Camera, aspect: number) {
 	);
 }
 export interface MeshData {
+	twoSided?: boolean;
 	positions: Float32Array;
 	normals: Float32Array;
 	indices: Uint32Array;
@@ -233,3 +234,4 @@ export interface RendererBackend {
 	getCapabilities(): { backend: "cpu" | "webgpu" };
 	dispose(): void;
 }
+export * from "./geometry";
