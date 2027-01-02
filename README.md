@@ -5,7 +5,7 @@ A browser-based, reusable 3D graphics engine and scene editor that renders 3D ge
 **Planning baseline:** 0.1.0-plan · 2026-12-30
 **Repository:** https://github.com/techoprohit/Glyphnary
 
-**Status:** v0.5 Scene Editor. Run with Node 24 and pnpm 11.25.0 using `pnpm install --frozen-lockfile` then `pnpm dev`. Select a mesh, drag to orbit, Shift-drag to pan and scroll to zoom. Use the light slider to change shading.
+**Status:** v0.6 Terrain Studio. Run with Node 24 and pnpm 11.25.0 using `pnpm install --frozen-lockfile` then `pnpm dev`. Select a mesh, drag to orbit, Shift-drag to pan and scroll to zoom. Use the light slider to change shading.
 
 ## Product goals
 - Create and inspect six procedural shapes, imported 3D assets and generated terrain in a single 3D scene.
@@ -55,3 +55,16 @@ Export snapshots the last displayed camera, grid and palette. Choose PNG for a h
 Add primitives or import a model to append it to the current scene. Select by clicking visible geometry or the hierarchy. Shift-click extends selection. Choose Move, Rotate or Scale and drag an X/Y/Z handle along its axis. Numeric fields accept local coordinates, degrees and positive scale factors. Multi-edit sets the selected component on every selected object. Rename changes the primary object. Parent changes keep local transforms. Hide affects descendants and Delete removes the subtree. Duplicate copies selected objects sharing mesh data.
 
 Undo and Redo cover object edits (Ctrl/Cmd+Z or Ctrl/Cmd+Shift+Z). The two-object example replaces the current objects and can be undone. Save project downloads a self-contained .glyphnary.json file. Open project replaces the current scene after confirmation and clears edit history. IndexedDB stores the latest scene on this browser and origin after 800 ms of inactivity. Wait for “Saved locally” before closing. Save a project file for backups or to move between devices. Render exports omit the editor handles.
+
+## Procedural terrain
+
+Select **+ Add terrain** under Add object. The terrain joins the current scene as a separate object. Select its hierarchy row to edit it again. To add another terrain, first select a different object or click the empty viewport.
+
+**Example — valley with two objects**
+
+1. Choose **Load two-object example**. This replaces the scene and can be undone.
+2. Click **+ Add terrain**, choose **Valleys**, and enter the seed `ridge-42`.
+3. Set height to 5, grid divisions to 64, and height shading to 0.65. Orbit around the cube and sphere to inspect the slopes.
+4. Save the project after generation finishes. Reopen it and select Terrain to continue editing.
+
+Higher frequency packs more hills into the same area. Octaves add detail, persistence controls the strength of each additional octave, and lacunarity sets its frequency multiplier. Height shading blends directional light (0) with normalized local elevation (1). Presets retain seed and grid divisions. A 64 × 64 grid has 8,192 triangles. Higher settings can slow CPU rendering even though generation runs separately.

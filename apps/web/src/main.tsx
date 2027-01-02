@@ -199,7 +199,7 @@ function Studio() {
 		>
 			<header>
 				<strong>✳ Glyphnary</strong>
-				<small>CPU renderer / v0.5</small>
+				<small>CPU renderer / v0.6</small>
 				<button
 					type="button"
 					onClick={() => {

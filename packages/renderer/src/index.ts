@@ -133,13 +133,15 @@ export class CPU implements RendererBackend {
 		this.names = [];
 		this.revision++;
 		const vp = cameraMatrix(camera, (w * s.cellAspect) / h);
-		const screen = ([x, y, z, t, i, j, k]: Vertex) => [
+		const screen = ([x, y, z, t, i, j, k, height]: Vertex) => [
 			((1 + x / t) * w) / 2,
 			((1 - y / t) * h) / 2,
 			z / t,
 			i / t,
 			j / t,
 			k / t,
+			height / t,
+			1 / t,
 		];
 		for (const { id, world, mesh } of scene) {
 			if (!mesh) continue;
@@ -148,10 +150,20 @@ export class CPU implements RendererBackend {
 				nm = transpose(inverse(world));
 			const { positions: p, normals: n, indices: f } = mesh;
 			const verts: Vertex[] = [];
+			this.heightMix = mesh.heightShading ?? 0;
+			let low = Infinity,
+				high = -Infinity;
+			if (this.heightMix)
+				for (let i = 1; i < p.length; i += 3) {
+					low = Math.min(low, p[i]);
+					high = Math.max(high, p[i]);
+				}
+			if (high <= low) this.heightMix = 0;
 			for (let i = 0; i < p.length; i += 3)
 				verts.push([
 					...apply(m, [p[i], p[i + 1], p[i + 2], 1]),
 					...apply(nm, [n[i], n[i + 1], n[i + 2], 0]).slice(0, 3),
+					this.heightMix ? (p[i + 1] - low) / (high - low) : 0,
 				]);
 			if (s.mode !== "solid") {
 				const plot = (a: Vertex, b: Vertex, t: number) => {
@@ -164,6 +176,7 @@ export class CPU implements RendererBackend {
 						lerp(3),
 						lerp(4),
 						lerp(5),
+						lerp(6) / lerp(7),
 						s,
 						key,
 						1,
@@ -237,15 +250,20 @@ export class CPU implements RendererBackend {
 				const nx = u * a[3] + v * b[3] + w * c[3],
 					ny = u * a[4] + v * b[4] + w * c[4],
 					nz = u * a[5] + v * b[5] + w * c[5];
-				this.shade(i, z, nx, ny, nz, s, key, area > 0 ? -1 : 1);
+				const elevation = this.heightMix
+					? (u * a[6] + v * b[6] + w * c[6]) / (u * a[7] + v * b[7] + w * c[7])
+					: 0;
+				this.shade(i, z, nx, ny, nz, elevation, s, key, area > 0 ? -1 : 1);
 			}
 	}
+	private heightMix = 0;
 	private shade(
 		i: number,
 		z: number,
 		nx: number,
 		ny: number,
 		nz: number,
+		elevation: number,
 		s: RenderSettings,
 		key: number,
 		sign: number,
@@ -256,7 +274,8 @@ export class CPU implements RendererBackend {
 		const dot =
 			(sign * (nx * lx + ny * ly + nz * lz)) /
 			(L * Math.hypot(nx, ny, nz) || 1);
-		const light = Math.min(1, s.ambient + s.diffuse * Math.max(0, dot));
+		const diffuse = Math.min(1, s.ambient + s.diffuse * Math.max(0, dot));
+		const light = diffuse * (1 - this.heightMix) + elevation * this.heightMix;
 		const tone =
 			Math.max(0, Math.min(1, (light - 0.5) * s.contrast + 0.5)) **
 			(1 / s.gamma);

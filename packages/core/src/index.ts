@@ -149,6 +149,7 @@ export function cameraMatrix(c: Camera, aspect: number) {
 	);
 }
 export interface MeshData {
+	heightShading?: number;
 	twoSided?: boolean;
 	positions: Float32Array;
 	normals: Float32Array;

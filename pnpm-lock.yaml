@@ -35,6 +35,9 @@ importers:
       '@glyphnary/renderer':
         specifier: workspace:*
         version: link:../../packages/renderer
+      '@glyphnary/terrain':
+        specifier: workspace:*
+        version: link:../../packages/terrain
       earcut:
         specifier: ^3.3.0
         version: 3.3.0
@@ -67,6 +70,12 @@ importers:
   packages/core: {}
 
   packages/renderer:
+    dependencies:
+      '@glyphnary/core':
+        specifier: workspace:*
+        version: link:../core
+
+  packages/terrain:
     dependencies:
       '@glyphnary/core':
         specifier: workspace:*

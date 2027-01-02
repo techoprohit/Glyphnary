@@ -35,3 +35,6 @@ Run pnpm test for polygon triangulation, malformed references, remote URI reject
 
 ## P5 browser smoke
 Pick the cube, drag X in Move, Rotate and Scale, undo once per drag and compare numeric values. Rename, add a sphere, reparent, duplicate, delete, undo, redo and toggle visibility. Append OBJ and save. Reload after local save and open the downloaded project over a changed scene. Verify all three items return. Check widths 360, 768 and 1440.
+
+## P6 terrain
+Unit tests check repeatable buffers, different seeds, normals, grid counts, flat height, bounds and project round trips. Chromium workflow: add terrain alongside the default cube, change presets, replace the seed twice, cancel another edit, verify height shading changes canvas output, save and compare mesh assets after refresh and after opening the JSON. Check undo and viewport widths of 360, 768 and 1440 CSS pixels.

@@ -41,3 +41,17 @@ test("round trip shares assets and rejects corrupt projects", () => {
 	saved.assets[0][0].i = "AAAA";
 	expect(() => unpack(saved)).toThrow();
 });
+import { defaults, generate } from "@glyphnary/terrain";
+test("project preserves editable terrain, height shading and mesh", () => {
+	const [node] = example();
+	node.terrain = { ...defaults, resolution: 12, seed: "north" };
+	node.meshes = [generate(node.terrain)];
+	const data = { ...view, ...pack([node]) };
+	expect(unpack(JSON.parse(JSON.stringify(data))).items[0]).toEqual(node);
+	expect(() =>
+		unpack({
+			...data,
+			nodes: [{ ...data.nodes[0], terrain: { ...defaults, resolution: 999 } }],
+		}),
+	).toThrow();
+});

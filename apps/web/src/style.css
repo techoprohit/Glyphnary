@@ -352,3 +352,24 @@ section {
 		overflow: visible;
 	}
 }
+.terrain {
+	margin: 12px 0;
+	border-bottom: 1px solid #354545;
+	padding-bottom: 12px;
+}
+.terrain .land {
+	color: #a2efc6;
+	border-color: #476957;
+}
+.terrain h2 {
+	margin-top: 8px;
+}
+.terrain .add {
+	grid-template-columns: 1.15fr 0.9fr 1fr;
+}
+.hierarchy .terrain label {
+	margin: 10px 0;
+}
+.terrain input[type="range"] {
+	cursor: pointer;
+}
