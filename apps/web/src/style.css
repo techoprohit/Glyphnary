@@ -38,7 +38,8 @@ section {
 	display: grid;
 	grid-template-columns: 1fr 270px;
 }
-canvas {
+.stage {
+	position: relative;
 	width: 100%;
 	height: 100%;
 	min-width: 0;
@@ -98,7 +99,11 @@ button[aria-pressed="true"],
 .spin {
 	margin-top: 12px;
 }
-canvas {
+.stage canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
 	touch-action: none;
 	cursor: grab;
 }
@@ -327,7 +332,7 @@ section {
 		grid-template-columns: 1fr 1fr;
 		grid-template-rows: 50% minmax(0, 1fr);
 	}
-	canvas {
+	.stage {
 		grid-column: 1 / -1;
 		grid-row: 1;
 	}
@@ -341,7 +346,7 @@ section {
 		display: block;
 		overflow: auto;
 	}
-	canvas {
+	.stage {
 		display: block;
 		position: sticky;
 		top: 0;

@@ -1,6 +1,9 @@
 import type { Camera, Scene, RenderSettings } from "@glyphnary/core";
 import type { CPU } from "@glyphnary/renderer";
+type Grid = { ids: Uint32Array; glyphIndices: Uint32Array };
 export type Snapshot = {
+	capture?: () => Promise<Grid>;
+	grid?: Grid;
 	camera: Camera;
 	settings: RenderSettings;
 	objects: ReturnType<Scene["snapshot"]>;

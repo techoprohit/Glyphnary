@@ -20,7 +20,7 @@ export function useFiles(
 		report(null);
 		notify(msg);
 	}
-	function start(files?: File[]) {
+	async function start(files?: File[]) {
 		if (active.current || (!files && !snapshot.current)) return;
 		const worker = new Worker(new URL("./jobs.worker.ts", import.meta.url), {
 			type: "module",
@@ -50,14 +50,23 @@ export function useFiles(
 			}
 			report(data.progress);
 		};
-		worker.postMessage(
-			files
-				? { files }
-				: {
-						snapshot: snapshot.current,
-						options: { format, size, fps, seconds },
-					},
-		);
+		if (files) return worker.postMessage({ files });
+		if (!snapshot.current) return stop("Frame unavailable");
+		const { capture, ...shot } = snapshot.current;
+		if (capture && format !== "gif") {
+			try {
+				shot.grid = await capture();
+				shot.objects = [];
+			} catch {
+				if (active.current === worker) stop("Frame unavailable. Retry export.");
+				return;
+			}
+		}
+		if (active.current === worker)
+			worker.postMessage({
+				snapshot: shot,
+				options: { format, size, fps, seconds },
+			});
 	}
 	const busy = progress !== null;
 	return {

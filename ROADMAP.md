@@ -1,6 +1,6 @@
 # Development roadmap
 
-Terrain editing implemented. Benchmark and persistent visual fixtures pending. Estimate 16+ weeks at ~15–20 hours/week for one developer. Calendar is a planning estimate; advance by exit gates, not dates. GPU parity, robust imports and physics may add substantial time. IDs refer to PRODUCT_SPEC.md.
+WebGPU preview implemented. Physical GPU verification remains open. Benchmark and persistent visual fixtures pending. Estimate 16+ weeks at ~15–20 hours/week for one developer. Calendar is a planning estimate; advance by exit gates, not dates. GPU parity, robust imports and physics may add substantial time. IDs refer to PRODUCT_SPEC.md.
 
 ## P1 · v0.1.0 · Foundation · Week 1
 - [x] P1.1 Set up private pnpm workspaces, strict TypeScript, Vite/React, lint/format/test scripts, CI, ignore files.
@@ -44,11 +44,14 @@ Exit: multi-object scene editable, saved/reloaded including assets; undo/redo an
 - [x] P6.3 Scene integration + serialization, multi-object terrain example.
 Exit: repeated same seed/settings produces same geometry; UI remains usable during generation.
 ## P7 · v0.7.0 · GPU · Weeks 12–14 · GE-13
-- [ ] P7.1 Feature detect, initialize device, shared backend factory and switching with fresh canvas as needed.
-- [ ] P7.2 WGSL pipelines, vertex/uniform buffers, depth attachments, all modes.
-- [ ] P7.3 Glyph atlas, luminance mapping/composition and resource caches.
+- [x] P7.1 Feature detect, initialize device, shared backend factory and switching with fresh canvas as needed.
+- [x] P7.2 WGSL pipelines, vertex/uniform buffers, depth attachments, all modes.
+- [x] P7.3 Glyph atlas, luminance mapping/composition and resource caches.
 - [ ] P7.4 Pick/readback capture aligned bytes, PNG/TXT/GIF parity.
 - [ ] P7.5 Device loss and CPU fallback, benchmark and test matrix.
+
+Chromium SwiftShader passed all 18 geometry/mode checks, picking, depth ordering and export smoke tests. Full export comparisons and physical adapter benchmarks remain open.
+
 Exit: real GPU path verified on capable machine; CPU parity within declared tolerances, no mandatory readback, forced fallback retains scene.
 ## P8 · v1.0.0 · Physics and release · Weeks 15–16+
 - [ ] P8.1 Rapier WASM adapter, fixed-step loop, body/collider component configs.

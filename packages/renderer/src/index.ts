@@ -58,7 +58,7 @@ export function segment(a: Vertex, b: Vertex) {
 	return [a, b];
 }
 const cache = new WeakMap<Uint32Array, number[][]>();
-function edges(f: Uint32Array) {
+export function edges(f: Uint32Array) {
 	const existing = cache.get(f);
 	if (existing) return existing;
 	const seen = new Set<string>(),
@@ -286,3 +286,4 @@ export class CPU implements RendererBackend {
 		);
 	}
 }
+export { WebGPU } from "./gpu";

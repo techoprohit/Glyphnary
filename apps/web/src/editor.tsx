@@ -183,6 +183,7 @@ export function useEditor(
 		if (commit([...nodes, n])) pick([n.id]);
 	}
 	function select(id: string, extend: boolean) {
+		pending.current++;
 		pick((old) =>
 			!id
 				? []
@@ -235,7 +236,9 @@ export function useEditor(
 			units: number;
 		}[]
 	>([]);
-	const buffer = useRef<CPU | null>(null);
+	type Picker = Pick<CPU, "columns" | "rows" | "pick">;
+	const pending = useRef(0);
+	const buffer = useRef<Picker | null>(null);
 	const overlay = useMemo(
 		() =>
 			(
@@ -243,7 +246,7 @@ export function useEditor(
 				shot: Snapshot,
 				w: number,
 				h: number,
-				cpu: CPU,
+				cpu: Picker,
 			) => {
 				buffer.current = cpu;
 				handles.current = [];
@@ -343,15 +346,18 @@ export function useEditor(
 			else if (nodes !== g.before) commit(nodes, g.before);
 		} else if (!cancel && tap.current && buffer.current) {
 			const cpu = buffer.current;
-			select(
-				cpu.names[
-					cpu.ids[
-						Math.floor((y / h) * cpu.rows) * cpu.columns +
-							Math.floor((x / w) * cpu.columns)
-					] - 1
-				] ?? "",
-				multi,
-			);
+			const token = ++pending.current;
+			cpu
+				.pick(Math.floor((x / w) * cpu.columns), Math.floor((y / h) * cpu.rows))
+				.then(
+					(id) => {
+						if (token === pending.current && buffer.current === cpu)
+							select(id ?? "", multi);
+					},
+					() => {
+						/* A device switch can cancel an outstanding read. */
+					},
+				);
 		}
 		tap.current = null;
 	}

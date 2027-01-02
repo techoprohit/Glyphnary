@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7 WebGPU preview
+- Added depth-tested solid, wireframe and point pipelines, terrain shading, cached mesh buffers and glyph atlas composition.
+- Added renderer switching, CPU recovery, asynchronous picking and GPU grid capture for PNG and text. GIF orbits continue to run in the CPU worker.
+- Added browser comparison fixtures for six shapes and occlusion. Physical adapter validation remains open.
+
 ## Planning baseline — 2026-12-30
 - Selected Glyphnary as working brand for the original Glyph Engine concept.
 - Defined all 15 selected features with acceptance IDs and eight development phases.

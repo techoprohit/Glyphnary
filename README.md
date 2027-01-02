@@ -1,11 +1,11 @@
 # Glyphnary
 
-A browser-based, reusable 3D graphics engine and scene editor that renders 3D geometry as typographic glyphs. The engine is original: a software rasterizer is the reference implementation, and WebGPU is a later accelerated backend. React is the editor shell, not the engine.
+A browser-based, reusable 3D graphics engine and scene editor that renders 3D geometry as typographic glyphs. The engine is original: a software rasterizer is the reference implementation, and WebGPU is an optional accelerated backend. React is the editor shell, not the engine.
 
 **Planning baseline:** 0.1.0-plan · 2026-12-30
 **Repository:** https://github.com/techoprohit/Glyphnary
 
-**Status:** v0.6 Terrain Studio. Run with Node 24 and pnpm 11.25.0 using `pnpm install --frozen-lockfile` then `pnpm dev`. Select a mesh, drag to orbit, Shift-drag to pan and scroll to zoom. Use the light slider to change shading.
+**Status:** v0.7 WebGPU preview. Run with Node 24 and pnpm 11.25.0 using `pnpm install --frozen-lockfile` then `pnpm dev`. Select a mesh, drag to orbit, Shift-drag to pan and scroll to zoom. Use the light slider to change shading.
 
 ## Product goals
 - Create and inspect six procedural shapes, imported 3D assets and generated terrain in a single 3D scene.
@@ -32,8 +32,11 @@ A browser-based, reusable 3D graphics engine and scene editor that renders 3D ge
 ## Planned stack
 TypeScript, pnpm workspaces, Vite, React, Zustand, Tailwind CSS, Canvas 2D, WebGPU/WGSL, Rapier WASM, worker-based GIF encoder, IndexedDB, Vitest and Playwright. Select compatible pinned versions during bootstrap; do not claim dependency setup before installation. CPU is mandatory; WebGPU is optional at runtime. WebGL2 is deferred unless explicitly approved.
 
-## First runnable milestone
-After foundation checks, implement v0.2 rotating cube with clipping, visibility, depth, lighting and glyph output. Do not start terrain, physics or GPU before their prerequisites pass. See [ROADMAP.md](ROADMAP.md).
+## Choosing a renderer
+
+On HTTPS or localhost the editor tries WebGPU while CPU rendering remains available. The header shows the active backend. Choose **Renderer → CPU** for the reference rasterizer. If startup fails or the device is lost, the editor keeps the scene and shows the fallback reason. Choose **WebGPU** again to retry.
+
+Solid, wireframe and point modes use the same camera, light and terrain controls. Thin lines and point coverage can vary by one cell across adapters. PNG and text exports read the displayed glyph grid on demand. PNG redraws those glyphs at export resolution. Animated GIFs use a CPU worker for a reproducible orbit. See [TESTING.md](TESTING.md) for the browser comparison and remaining hardware checks.
 
 ## Working with this repository
 These files belong at the repository root. When implementation begins, consult AGENTS.md, select the next unchecked roadmap task, implement and test a vertical slice, then update the actual changelog.
